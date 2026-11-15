@@ -25,8 +25,13 @@ export const Config = z.object({
 /** 从首条用户消息里挑出"约束句"（含约束信号词的句子，按原话保留）。 */
 export function extractConstraints(text, pattern, max) {
   if (!text) return [];
+  const source = String(pattern ?? '');
+  // 配置正则来自用户；限制长度并拒绝明显的嵌套量词，避免 ReDoS 拖死会话。
+  const safeSource = source.length > 0 && source.length <= 256 && !/\([^)]*[+*][^)]*\)\s*[+*{]/.test(source)
+    ? source
+    : DEFAULT_CONSTRAINT_PATTERN;
   let re;
-  try { re = new RegExp(pattern); } catch { return []; }
+  try { re = new RegExp(safeSource); } catch { return []; }
   const sentences = text
     .split(/[。；;\n]+/)
     .map((s) => s.trim())
