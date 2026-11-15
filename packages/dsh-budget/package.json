@@ -1,7 +1,7 @@
 {
   "name": "@qlheric/dsh-budget",
   "version": "0.1.0",
-  "description": "DSH 认知运行时插件：预算熔断——给 agent 的 token/步数设上限，超限先软提醒再熔断",
+  "description": "DSH 认知运行时插件：预算软护栏——给 agent 的 token/步数设上限，到达阈值软提醒一次，不中断会话（硬熔断未实现）",
   "author": "qlheric",
   "type": "module",
   "main": "lib/index.js",
