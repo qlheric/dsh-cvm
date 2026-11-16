@@ -6,6 +6,7 @@ export function mockCtx() {
   const sections = [];
   const warnings = [];
   const handlers = {};          // eventName -> handler（模拟 ctx.on）
+  const guards = [];            // ctx.tools.guard 注册的同步拒绝器
 
   const sessionProjections = {
     register(def) { units.set(def.key, def); },
@@ -36,13 +37,14 @@ export function mockCtx() {
 
   return {
     sessionProjections,
+    tools: { guard(fn) { guards.push(fn); } },
     systemPrompt: {
       variable(name, provider) { variables[name] = provider; },
       section(opts) { sections.push(opts); },
     },
     on(event, handler) { handlers[event] = handler; },
     logger: { warn(...args) { warnings.push(args); } },
-    variables, sections, warnings, handlers,
+    variables, sections, warnings, handlers, guards,
   };
 }
 

@@ -19,6 +19,8 @@ export const Config = z.object({
   countSubagents: z.boolean().default(true),
   /** 投影 key（本插件自己维护的步数统计）。 */
   projectionKey: z.string().default('cvmBudget'),
+  /** true = 到 maxTokens/maxSteps 直接拒绝下一次工具调用（硬熔断）；false = 只软提醒。 */
+  hardStop: z.boolean().default(true),
 });
 
 /** 把 token-meter 的 buckets 折成一个总数。 */
@@ -59,6 +61,7 @@ export function apply(ctx, config = {}) {
     enabled: config.enabled ?? true,
     countSubagents: config.countSubagents ?? true,
     projectionKey: config.projectionKey ?? 'cvmBudget',
+    hardStop: config.hardStop ?? true,
   };
 
   /** 活跃子 agent：runId → child agent（v2 团队聚合用）。 */
@@ -107,6 +110,30 @@ export function apply(ctx, config = {}) {
       activeChildren.delete(info?.runId ?? info?.id);
     } catch { /* ignore */ }
   });
+
+  // ── 硬熔断：到额直接拒绝下一次工具调用（同步 guard，不靠提醒）──
+  if (cfg.hardStop && typeof ctx.tools?.guard === 'function') {
+    ctx.tools.guard((execution) => {
+      try {
+        if (!cfg.enabled) return undefined;
+        const agent = execution?.agent;
+        const session = agent?.session;
+        if (!session) return undefined;
+        const steps = ctx.sessionProjections.stateOf(session, cfg.projectionKey)?.steps ?? 0;
+        const tokens = readTokens(session);
+        if (cfg.maxSteps > 0 && steps >= cfg.maxSteps) {
+          return `dsh-budget 硬熔断：工具步数已达 ${steps}/${cfg.maxSteps}，拒绝继续执行。`;
+        }
+        if (cfg.maxTokens > 0 && tokens >= cfg.maxTokens) {
+          return `dsh-budget 硬熔断：token 已达 ${tokens}/${cfg.maxTokens}，拒绝继续执行。`;
+        }
+        return undefined;
+      } catch (error) {
+        try { ctx.logger?.warn?.('dsh-budget: guard error (fail-open)', error); } catch { /* ignore */ }
+        return undefined;
+      }
+    });
+  }
 
   ctx.on('agent/turn-stopping', async ({ agent }) => {
     try {

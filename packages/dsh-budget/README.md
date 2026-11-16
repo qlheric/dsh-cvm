@@ -1,4 +1,4 @@
-# dsh-budget · 预算软护栏
+# dsh-budget · 预算熔断（硬/软可配）
 
 给会话的 **token / 步数** 设上限，用到阈值时**软提醒一次**（不中断）。
 
@@ -6,7 +6,7 @@
 
 - 数据全部取**官方已有投影**：token 来自 `dsh-token-meter` 的 `tokenUsage`，步数来自本插件的 `cvmBudget`（数 `tool/call`）。
 - 用量达到 `softRatio`（默认 80%）时，在轮次收尾（`agent/turn-stopping`）**steer 一条提醒**，每个会话至多一次。
-- **不中断**会话——当前不做硬熔断；包名保留 `budget`，但行为是软提醒。
+- **默认硬熔断**：达到 `maxTokens` / `maxSteps` 时，`ctx.tools.guard()` 同步拒绝下一次工具调用；设 `hardStop: false` 可退回只软提醒。
 
 ## Config
 

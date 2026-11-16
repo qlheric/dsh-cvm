@@ -190,4 +190,39 @@ t('拿不到 agents service 也不抛（fail-open）', () => {
   assertTrue(!threw, '不应抛异常');
 });
 
+
+
+
+console.log('== 硬熔断（guard）==')
+t('默认 hardStop=true 且注册 guard', () => {
+  const ctx = mockCtx(); withTokenUsage(ctx, 0); apply(ctx, {});
+  assertEqual(Config({}).hardStop, true);
+  assertEqual(ctx.guards.length, 1);
+});
+t('未到额：guard 放行', () => {
+  const ctx = mockCtx(); withTokenUsage(ctx, 0); apply(ctx, { maxTokens: 1000, maxSteps: 10 });
+  ctx.sessionProjections.feed(MAIN, TOOL('read'));
+  const agent = makeAgent('main', []);
+  assertEqual(ctx.guards[0]({ agent, name: 'read', arguments: {} }), undefined);
+});
+t('步数到额：guard 拒绝下一次工具调用', () => {
+  const ctx = mockCtx(); withTokenUsage(ctx, 0); apply(ctx, { maxTokens: 1000, maxSteps: 2 });
+  ctx.sessionProjections.feed(MAIN, TOOL('read'));
+  ctx.sessionProjections.feed(MAIN, TOOL('read'));
+  const agent = makeAgent('main', []);
+  const reason = ctx.guards[0]({ agent, name: 'read', arguments: {} });
+  assertTrue(typeof reason === 'string' && reason.includes('硬熔断'), '应拒绝');
+});
+t('token 到额：guard 拒绝', () => {
+  const ctx = mockCtx(); withTokenUsage(ctx, 0); apply(ctx, { maxTokens: 100, maxSteps: 10 });
+  ctx.sessionProjections.feed(MAIN, { type: 'setUsage', data: { totals: { uncachedInputTokens: 100, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 } } });
+  const agent = makeAgent('main', []);
+  const reason = ctx.guards[0]({ agent, name: 'read', arguments: {} });
+  assertTrue(typeof reason === 'string' && reason.includes('硬熔断'), '应拒绝');
+});
+t('hardStop=false：不注册 guard，只软提醒', () => {
+  const ctx = mockCtx(); withTokenUsage(ctx, 0); apply(ctx, { hardStop: false, maxTokens: 1000, maxSteps: 1 });
+  assertEqual(ctx.guards.length, 0);
+});
+
 console.log(`\n通过 ${passed} 项${failed ? `（失败 ${failed}）` : ''}`);
