@@ -1,8 +1,20 @@
 # dsh-cvm —— 给 DSH agent 加一层「防卡住 / 防假完成 / 防超支」的运行时监督
 
+[![CI](https://github.com/qlheric/dsh-cvm/actions/workflows/ci.yml/badge.svg)](https://github.com/qlheric/dsh-cvm/actions/workflows/ci.yml)
+
+![dsh-cvm A/B 实测总览](docs/cvm-ab-summary.svg)
+
 > 五个正交的 Cordis 插件（4 认知监督 + 1 成本监督），**不改 DSH 内核**，只用官方接缝。
 > 不提升模型能力——模型已经够强了；它管的是**偶尔会出现的几种「跑偏」**。
-> **实测结论：几乎零成本地把「打转」削掉一半（−48%），单任务成本仅 +2%。**
+> **实测结论：几乎零成本地把「打转」削掉一半（−48%），单任务成本仅 +2.2%。**
+
+### 3 秒零 Key 离线体验
+
+不需要配置任何 API Key，克隆后直接运行离线轨迹回放脚本即可看到「广度打转拦截（T=5）+ 验证债务终局门禁」：
+
+```bash
+node eval/replay-demo.mjs
+```
 
 ## 一、它解决什么问题（先看症状，对号入座）
 

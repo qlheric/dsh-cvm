@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="920" height="340" rx="12" fill="#0b0e14"/>
+  <rect x="1" y="1" width="918" height="338" rx="11" fill="none" stroke="#253047" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="28" y="38" fill="#e6edf7" font-size="18" font-weight="700">dsh-cvm · Coding Agent 运行时监督实测总览（20 次/组 A/B）</text>
+  <text x="28" y="60" fill="#8ea0bc" font-size="12.5">5 正交 Cordis 插件（不改内核） · 削打转 −48% / 真实加权成本 +2.2% · 证伪 KV Cache 失效（96.4% → 95.2%）</text>
+
+  <!-- Left panel: Cost attribution -->
+  <rect x="28" y="80" width="424" height="232" rx="8" fill="#121722" stroke="#253047"/>
+  <text x="46" y="106" fill="#38bdf8" font-size="13.5" font-weight="700">1. 文案方向归因：发散 vs 收敛（costTokens 成本变化）</text>
+
+  <text x="46" y="138" fill="#e6edf7" font-size="12">旧文案「换一种方法」（发散）</text>
+  <text x="434" y="138" fill="#ef4444" font-size="12" font-weight="700" text-anchor="end">打转 −33% | 成本 +28.7%</text>
+  <rect x="46" y="146" width="388" height="12" rx="4" fill="#171e2c"/>
+  <rect x="46" y="146" width="356" height="12" rx="4" fill="#ef4444"/>
+
+  <text x="46" y="182" fill="#e6edf7" font-size="12">收敛文案「停止读 + 直接改」</text>
+  <text x="434" y="182" fill="#f59e0b" font-size="12" font-weight="700" text-anchor="end">打转 −48% | 成本 +12.7%</text>
+  <rect x="46" y="190" width="388" height="12" rx="4" fill="#171e2c"/>
+  <rect x="46" y="190" width="158" height="12" rx="4" fill="#f59e0b"/>
+
+  <text x="46" y="226" fill="#e6edf7" font-size="12" font-weight="700">定案收敛文案 +「验证一次就够」</text>
+  <text x="434" y="226" fill="#22c55e" font-size="12" font-weight="700" text-anchor="end">打转 −48% | 成本 +2.2%</text>
+  <rect x="46" y="234" width="388" height="12" rx="4" fill="#171e2c"/>
+  <rect x="46" y="234" width="30" height="12" rx="4" fill="#22c55e"/>
+
+  <rect x="46" y="262" width="388" height="36" rx="6" fill="#171e2c" stroke="#253047"/>
+  <text x="58" y="284" fill="#cdd9e5" font-size="11.5">cacheReadRatio：基线 96.4% → 插件 95.2%（缓存未破，元凶为轨迹变长）</text>
+
+  <!-- Right panel: Inverted-U window -->
+  <rect x="468" y="80" width="424" height="232" rx="8" fill="#121722" stroke="#253047"/>
+  <text x="486" y="106" fill="#38bdf8" font-size="13.5" font-weight="700">2. 阈值倒 U 型最优窗口（C1-hard · maxReadStreak）</text>
+
+  <!-- Bars for max streak -->
+  <text x="486" y="138" fill="#8ea0bc" font-size="11.5">配置（20次/组）</text>
+  <text x="665" y="138" fill="#8ea0bc" font-size="11.5">sd（波动）</text>
+  <text x="765" y="138" fill="#8ea0bc" font-size="11.5">max（极值）</text>
+  <text x="874" y="138" fill="#8ea0bc" font-size="11.5" text-anchor="end">结论</text>
+
+  <line x1="486" y1="146" x2="874" y2="146" stroke="#253047"/>
+
+  <text x="486" y="172" fill="#e6edf7" font-size="12">A 无插件基线</text>
+  <text x="665" y="172" fill="#cdd9e5" font-size="12">2.87</text>
+  <text x="765" y="172" fill="#cdd9e5" font-size="12">15</text>
+  <text x="874" y="172" fill="#f59e0b" font-size="12" text-anchor="end">对照基线</text>
+
+  <text x="486" y="202" fill="#e6edf7" font-size="12">T=3（过早干预）</text>
+  <text x="665" y="202" fill="#ef4444" font-size="12">5.56</text>
+  <text x="765" y="202" fill="#ef4444" font-size="12">26</text>
+  <text x="874" y="202" fill="#ef4444" font-size="12" text-anchor="end">打断探索 ✕</text>
+
+  <rect x="480" y="214" width="400" height="28" rx="4" fill="rgba(34,197,94,0.14)"/>
+  <text x="486" y="232" fill="#22c55e" font-size="12.5" font-weight="700">T=5（默认最优）</text>
+  <text x="665" y="232" fill="#22c55e" font-size="12.5" font-weight="700">1.60 (−44%)</text>
+  <text x="765" y="232" fill="#22c55e" font-size="12.5" font-weight="700">11</text>
+  <text x="874" y="232" fill="#22c55e" font-size="12.5" font-weight="700" text-anchor="end">最优窗口 ✓</text>
+
+  <text x="486" y="262" fill="#e6edf7" font-size="12">T=8（过晚干预）</text>
+  <text x="665" y="262" fill="#ef4444" font-size="12">5.75</text>
+  <text x="765" y="262" fill="#ef4444" font-size="12">33</text>
+  <text x="874" y="262" fill="#ef4444" font-size="12" text-anchor="end">深陷打转 ✕</text>
+
+  <rect x="486" y="274" width="388" height="26" rx="5" fill="#171e2c"/>
+  <text x="498" y="291" fill="#cdd9e5" font-size="11.5">C5 跨文件主场：打转 mean 19.95 → 9.75 (−51%) · sd −70%</text>
+</svg>

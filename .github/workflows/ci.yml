@@ -28,3 +28,6 @@ jobs:
 
       - name: Unit tests (core + convergence + plugins + budget + ledger-validator)
         run: npm test
+
+      - name: Zero-key offline replay demo smoke test
+        run: node eval/replay-demo.mjs
